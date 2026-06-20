@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chronicles of the Arcane Campus — Auralith</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for Gothic and Serif styles -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=MedievalSharp&family=Playfair+Display:ital,wght=0,600;1,400&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --parchment: #f2e6ce;
+            --dark-parchment: #1e160e;
+            --gold: #d4af37;
+            --gold-glow: rgba(212, 175, 55, 0.4);
+        }
+
+        body {
+            font-family: 'MedievalSharp', cursive;
+            background-color: #0b0805;
+            color: #3a2a18;
+            overflow-x: hidden;
+        }
+
+        .parchment-card {
+            background: linear-gradient(135deg, #f5e6c4 0%, #e2ce9e 100%);
+            border: 8px double #5c4028;
+            box-shadow: inset 0 0 40px rgba(0,0,0,0.2), 0 10px 25px rgba(0,0,0,0.7);
+            position: relative;
+        }
+
+        .candle-glow {
+            box-shadow: 0 0 30px 10px rgba(230, 140, 10, 0.3);
+            animation: flicker 3s infinite alternate;
+        }
+
+        @keyframes flicker {
+            0%, 100% { opacity: 0.9; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.02); filter: blur(1px); }
+        }
+
+        .page {
+            display: none;
+            opacity: 0;
+            transform: rotateY(-15deg) scale(0.95);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+            transform-origin: left center;
+        }
+
+        .page.active {
+            display: block;
+            opacity: 1;
+            transform: rotateY(0deg) scale(1);
+        }
+
+        #page-team {
+            background: url('assets/bg.png') center / cover no-repeat;
+            padding: 3rem 0 4rem;
+        }
+
+        #page-team::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(11, 8, 5, 0.55);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        #page-anthem {
+            background: #0b0805;
+            padding: 3rem 0 4rem;
+            position: relative;
+        }
+
+        #page-anthem::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: url('assets/anthem-sound-chamber.png') center/cover no-repeat;
+            opacity: 0.12;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        #page-anthem::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(11, 8, 5, 0.7);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        #page-anthem > div,
+        #page-anthem .parchment-card,
+        #page-anthem h2,
+        #page-anthem p,
+        #page-anthem .anthem-audio-panel {
+            position: relative;
+            z-index: 1;
+        }
+
+        #page-team > div,
+        #page-team .parchment-card,
+        #page-team header,
+        #page-team input,
+        #page-team .parchment-card,
+        #page-team .max-w-md {
+            position: relative;
+            z-index: 1;
+        }
+
+        .interactive-hotspot {
+            transition: all 0.3s ease;
+            border: 1px dashed rgba(212, 175, 55, 0.4);
+        }
+        .interactive-hotspot:hover {
+            background-color: rgba(212, 175, 55, 0.25);
+            border-color: #d4af37;
+            box-shadow: 0 0 15px #d4af37;
+        }
+
+        .active-lyric {
+            color: #d4af37 !important;
+            text-shadow: 0 0 12px #d4af37;
+            transform: scale(1.05);
+            background: rgba(212, 175, 55, 0.1);
+            border-left: 4px solid #d4af37;
+            padding-left: 8px;
+            transition: all 0.3s ease;
+        }
+
+        /* --- NEW UPGRADE: SPLIT-SCREEN MATRIX FOOTER STYLES --- */
+        .split-pane-left {
+            font-family: 'Space Grotesk', sans-serif;
+            letter-spacing: 0.05em;
+        }
+        
+        .split-pane-right {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+        }
+
+        .student-guide {
+            position: fixed;
+            right: 18px;
+            bottom: 18px;
+            z-index: 50;
+            width: 120px;
+            height: 120px;
+            border-radius: 9999px;
+            background: radial-gradient(circle at top left, rgba(255,255,255,0.18), rgba(212,175,55,0.22));
+            overflow: hidden;
+            box-shadow: 0 0 0 1px rgba(255,255,255,0.08), 0 24px 60px rgba(0,0,0,0.32);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            animation: guidePulse 4s ease-in-out infinite;
+        }
+
+        .student-guide::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 20% 20%, rgba(255,255,255,0.32), transparent 25%),
+                        radial-gradient(circle at 80% 30%, rgba(255,210,120,0.22), transparent 20%),
+                        radial-gradient(circle at 50% 70%, rgba(212,175,55,0.14), transparent 30%);
+            mix-blend-mode: screen;
+            opacity: 0.9;
+            animation: bgShift 7s ease-in-out infinite;
+            z-index: 0;
+        }
+
+        .student-guide:hover {
+            transform: scale(1.22) rotate(-1deg);
+            box-shadow: 0 0 0 1px rgba(255,255,255,0.2), 0 34px 80px rgba(0,0,0,0.4), 0 0 30px rgba(255,220,120,0.42);
+        }
+
+        .student-guide.active {
+            animation: studentBounce 0.6s ease;
+        }
+
+        .student-guide-icon {
+            width: 74px;
+            height: 74px;
+            object-fit: contain;
+            filter: drop-shadow(0 0 10px rgba(255,240,180,0.95));
+            transition: transform 0.25s ease, filter 0.25s ease;
+            position: relative;
+            z-index: 2;
+        }
+
+        .student-guide-spark {
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,255,255,0.98) 0%, rgba(255,240,180,0.35) 55%, transparent 100%);
+            filter: blur(1px);
+            opacity: 0;
+            transform: scale(0.6);
+            pointer-events: none;
+            animation: sparkIdle 2.2s ease-in-out infinite;
+            z-index: 1;
+        }
+
+        .student-guide-spark.spark-1 { top: 18px; left: 20px; width: 18px; height: 18px; animation-delay: 0s; }
+        .student-guide-spark.spark-2 { top: 16px; left: 70px; width: 16px; height: 16px; animation-delay: 0.18s; }
+        .student-guide-spark.spark-3 { top: 44px; left: 28px; width: 12px; height: 12px; animation-delay: 0.36s; }
+        .student-guide-spark.spark-4 { top: 42px; left: 76px; width: 14px; height: 14px; animation-delay: 0.12s; }
+        .student-guide-spark.spark-5 { top: 30px; left: 48px; width: 10px; height: 10px; animation-delay: 0.28s; }
+
+        .student-guide-spark::before,
+        .student-guide-spark::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 6px;
+            height: 6px;
+            background: rgba(255,255,255,0.95);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 12px rgba(255,255,255,0.95);
+        }
+
+        .student-guide-spark::after {
+            width: 10px;
+            height: 2px;
+            transform: translate(-50%, -50%) rotate(45deg);
+            border-radius: 2px;
+        }
+
+        .student-guide:hover .student-guide-icon {
+            transform: scale(1.18);
+            filter: drop-shadow(0 0 18px rgba(255,240,180,0.95));
+        }
+
+        .student-guide:hover .student-guide-spark,
+        .student-guide.active .student-guide-spark {
+            opacity: 1;
+            animation: sparkBurst 0.9s ease-out forwards;
+        }
+
+        @keyframes guidePulse {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-4px) scale(1.03); }
+        }
+
+        @keyframes bgShift {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(-4px, 3px) scale(1.03); }
+        }
+
+        @keyframes sparkIdle {
+            0%, 100% { opacity: 0; transform: scale(0.6) translate(0,0); }
+            50% { opacity: 0.18; transform: scale(0.82) translate(-1px, -1px); }
+        }
+
+        @keyframes sparkBurst {
+            0% { opacity: 0.8; transform: scale(0.8) translate(0,0); }
+            40% { opacity: 1; transform: scale(1.25) translate(-6px, -10px); }
+            100% { opacity: 0; transform: scale(0.9) translate(-12px, -18px); }
+        }
+
+        @keyframes studentBounce {
+            0% { transform: scale(1.18) rotate(-2deg); }
+            50% { transform: scale(1.08) rotate(1deg); }
+            100% { transform: scale(1.18) rotate(-2deg); }
+        }
+
+        .anthem-audio-panel {
+            position: relative;
+            overflow: hidden;
+            background: rgba(30, 22, 14, 0.85);
+            border: 1px solid rgba(212, 175, 55, 0.25);
+            box-shadow: inset 0 0 40px rgba(255, 215, 140, 0.12), 0 18px 40px rgba(0, 0, 0, 0.32);
+            animation: ancientPanelDrift 12s ease-in-out infinite;
+        }
+
+        .anthem-audio-panel::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 30% 25%, rgba(255, 235, 180, 0.08), transparent 18%),
+                        repeating-linear-gradient(0deg, rgba(255, 235, 190, 0.04), rgba(255, 235, 190, 0.04) 1px, transparent 1px, transparent 18px);
+            opacity: 0.9;
+            pointer-events: none;
+            mix-blend-mode: soft-light;
+            animation: runeGlowWave 14s ease-in-out infinite;
+        }
+
+        .anthem-audio-player {
+            background: rgba(36, 26, 16, 0.78);
+            border: 1px solid rgba(212, 175, 55, 0.18);
+            border-radius: 1rem;
+            backdrop-filter: blur(6px);
+            box-shadow: inset 0 0 14px rgba(255, 232, 180, 0.12);
+        }
+
+        .anthem-audio-player::-webkit-media-controls-panel {
+            background: rgba(45, 34, 22, 0.88) !important;
+        }
+
+        .anthem-audio-player::-webkit-media-controls-play-button,
+        .anthem-audio-player::-webkit-media-controls-volume-slider {
+            filter: drop-shadow(0 0 6px rgba(212, 175, 55, 0.75));
+        }
+
+        .anthem-play-btn {
+            background: linear-gradient(145deg, #b77f18 0%, #9a6d17 45%, #7c5512 100%);
+            border-color: rgba(212, 175, 55, 0.55);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.25), inset 0 0 4px rgba(255, 208, 120, 0.14);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.35s ease, filter 0.35s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .anthem-play-btn:hover {
+            transform: translateY(-1px) scale(1.02);
+            background: linear-gradient(145deg, #d19f3a 0%, #b98622 45%, #97630f 100%);
+            box-shadow: 0 16px 28px rgba(175, 114, 21, 0.35), inset 0 0 8px rgba(255, 230, 150, 0.24);
+            filter: saturate(1.1);
+        }
+
+        .anthem-play-btn:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.22), 0 16px 28px rgba(175, 114, 21, 0.35);
+        }
+
+        .anthem-play-btn:active,
+        .anthem-play-btn.playing {
+            transform: scale(0.98);
+            animation: ancientButtonPulse 3s ease-in-out infinite;
+        }
+
+        .anthem-play-btn::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 50% 25%, rgba(255, 245, 190, 0.18), transparent 28%);
+            opacity: 0.45;
+            pointer-events: none;
+            mix-blend-mode: screen;
+        }
+
+        .anthem-play-btn .rune-flare {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 241, 180, 1) 0%, rgba(255, 214, 110, 0.85) 40%, transparent 100%);
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.6);
+            box-shadow: 0 0 14px rgba(255, 214, 110, 0.8);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .anthem-play-btn.playing .rune-flare {
+            opacity: 1;
+            transform: scale(1);
+            animation: runeFlare 1.6s ease-in-out infinite;
+        }
+
+        @keyframes runeFlare {
+            0%, 100% { transform: scale(1) translateY(0); opacity: 1; }
+            50% { transform: scale(1.28) translateY(-3px); opacity: 0.85; }
+        }
+
+        @keyframes ancientButtonPulse {
+            0%, 100% { box-shadow: 0 10px 20px rgba(0, 0, 0, 0.25), inset 0 0 4px rgba(255, 208, 120, 0.14); }
+            50% { box-shadow: 0 18px 28px rgba(175, 114, 21, 0.45), inset 0 0 14px rgba(255, 230, 150, 0.28); }
+        }
+
+        #audioProgress {
+            animation: audioProgressGlow 3s ease-in-out infinite;
+            box-shadow: inset 0 0 8px rgba(212, 175, 55, 0.7);
+        }
+
+        @keyframes ancientPanelDrift {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+
+        @keyframes audioProgressGlow {
+            0%, 100% { box-shadow: inset 0 0 8px rgba(212, 175, 55, 0.5); }
+            50% { box-shadow: inset 0 0 18px rgba(212, 175, 55, 0.9); }
+        }
+
+        @keyframes runeGlowWave {
+            0%, 100% { opacity: 0.85; transform: translateY(0); }
+            50% { opacity: 0.95; transform: translateY(-2px); }
+        }
+
+        .student-beam {
+            position: fixed;
+            right: 60px;
+            bottom: 110px;
+            width: 12px;
+            height: 120px;
+            background: linear-gradient(180deg, rgba(212,175,55,0.95), rgba(212,175,55,0.1));
+            border-radius: 9999px;
+            transform-origin: top center;
+            opacity: 0;
+            pointer-events: none;
+            box-shadow: 0 0 24px rgba(212,175,55,0.7), inset 0 0 20px rgba(255,255,255,0.35);
+        }
+
+        @keyframes beamPulse {
+            0% { opacity: 0.8; transform: scaleY(0.2); }
+            100% { opacity: 0; transform: scaleY(1.2); }
+        }
+
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: #140e0a; }
+        ::-webkit-scrollbar-thumb { background: #4a331a; border: 2px solid #140e0a; border-radius: 4px; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-yellow-800 selection:text-yellow-100">
+
+    <!-- Background Torchlight Particles -->
+    <canvas id="ambientCanvas" class="fixed top-0 left-0 w-full h-full pointer-events-none z-0 opacity-40"></canvas>
+
+    <div id="studentGuide" class="student-guide" title="Guide me to the next page">
+        <img class="student-guide-icon" src="assets/student-guide.png" alt="AI Student Guide" />
+        <span class="student-guide-spark spark-1"></span>
+        <span class="student-guide-spark spark-2"></span>
+        <span class="student-guide-spark spark-3"></span>
+        <span class="student-guide-spark spark-4"></span>
+        <span class="student-guide-spark spark-5"></span>
+    </div>
+    <div id="studentBeam" class="student-beam"></div>
+
+    <!-- Header Banner -->
+    <header class="relative z-10 py-6 text-center border-b-4 border-double border-[#d4af37] bg-[#140e0a] shadow-xl">
+        <h1 class="text-3xl md:text-5xl font-bold text-[#d4af37] tracking-wider" style="font-family: 'Cinzel Decorative', serif;">
+            Chronicles of the Arcane Campus
+        </h1>
+        <p class="text-amber-200/60 text-sm italic mt-2">Guild Alliance: Team Auralith — Anno Domini MMXXVI</p>
+    </header>
+
+    <!-- Main Content Dynamic Book Wrapper -->
+    <main class="relative z-10 flex-grow max-w-7xl w-full mx-auto p-4 md:p-8 perspective-1000">
+
+        <!-- ================= PAGE 1: TEAM LANDING (AURALITH) ================= -->
+        <section id="page-team" class="page active">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl md:text-4xl text-amber-100 mb-2" style="font-family: 'Cinzel Decorative', serif;">Roll of Team Auralith</h2>
+                <div class="h-1 w-32 bg-[#d4af37] mx-auto opacity-70"></div>
+            </div>
+
+            <!-- Team Roster Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto mb-12">
+                <!-- Gejasri - Team Lead -->
+                <div class="parchment-card p-8 rounded-sm text-center transform hover:-translate-y-2 transition-transform duration-300">
+                    <div class="w-28 h-28 mx-auto mb-4 border-4 border-[#5c4028] bg-amber-900 rounded-full flex items-center justify-center text-amber-100 shadow-xl relative">
+                        <span class="text-5xl">👑</span>
+                        <span class="absolute -bottom-2 bg-[#d4af37] text-stone-900 text-[10px] font-bold px-2 py-0.5 rounded uppercase">Leader</span>
+                    </div>
+                    <h3 class="text-2xl font-bold text-amber-950">Gejasri</h3>
+                    <p class="text-sm italic text-amber-800 font-semibold mb-3">Grand High Archmage & Team Lead</p>
+                    <p class="text-xs text-amber-900 border-t border-amber-700/30 pt-3 leading-relaxed">
+                        Orchestrates the spell binds, channels structural architecture, and commands the high sigils of the digital parchment matrix.
+                    </p>
+                </div>
+
+                <!-- Varsha Varrdhini - Member -->
+                <div class="parchment-card p-8 rounded-sm text-center transform hover:-translate-y-2 transition-transform duration-300">
+                    <div class="w-28 h-28 mx-auto mb-4 border-4 border-[#5c4028] bg-amber-900 rounded-full flex items-center justify-center text-amber-100 shadow-xl relative">
+                        <span class="text-5xl">📜</span>
+                        <span class="absolute -bottom-2 bg-amber-700 text-amber-100 text-[10px] font-bold px-2 py-0.5 rounded uppercase">Scholar</span>
+                    </div>
+                    <h3 class="text-2xl font-bold text-amber-950">Varsha Varrdhini</h3>
+                    <p class="text-sm italic text-amber-800 font-semibold mb-3">Master Scribe of the Arcane Arts</p>
+                    <p class="text-xs text-amber-900 border-t border-amber-700/30 pt-3 leading-relaxed">
+                        Weaves pristine responsive design elements, forging layouts capable of adapting to magical devices across all realms.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Path Selector Gate -->
+            <div class="max-w-md mx-auto text-center bg-[#1a120b] border border-[#d4af37]/40 p-6 rounded shadow-2xl candle-glow">
+                <label for="pathInput" class="block text-amber-300 mb-3 text-lg font-semibold tracking-wide">CHOOSE YOUR PATH AHEAD</label>
+                <div class="relative">
+                    <input type="text" id="pathInput" placeholder="Type 'Poster' or 'Anthem'..." 
+                           class="w-full bg-[#2d1e11] text-amber-100 border-2 border-[#5c4028] px-4 py-2 rounded text-center focus:outline-none focus:border-[#d4af37] placeholder-amber-700 uppercase tracking-widest font-bold">
+                </div>
+                <p class="text-xs text-amber-400/50 mt-2 italic">Speak your choice to the grimoire to transition realities.</p>
+            </div>
+        </section>
+
+        <!-- ================= PAGE 2: TRYPTICH POSTER PAGE (NO BLANK SIDES) ================= -->
+        <section id="page-poster" class="page">
+            <div class="max-w-6xl mx-auto parchment-card p-4 md:p-8 shadow-inner border-[12px] border-double rounded-sm">
+                <div class="text-center text-xs tracking-widest uppercase font-bold text-amber-800 border-b-2 border-amber-900/20 pb-2 mb-6">
+                    Team Auralith Manifesto: The Triptych Altar of Knowledge
+                </div>
+
+                <!-- Single Poster Frame Layout -->
+                <div class="mb-6 flex justify-center">
+                    <div class="w-full lg:w-[1100px] h-[560px] bg-stone-900 border-4 border-[#5c4028] rounded-sm overflow-hidden shadow-2xl relative">
+                        <div class="absolute inset-0 bg-cover bg-center" style="background-image: url('assets/newimage.png'); background-size:cover; background-position:center;"></div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent"></div>
+                        <div class="absolute bottom-0 inset-x-0 bg-black/70 border-t-2 border-[#d4af37] p-3 text-center z-20">
+                            <p id="posterInteractiveText" class="italic text-amber-200 text-xs md:text-sm font-serif">"I am a seeker of wisdom. I stand for fairness, innovation, and the well-being of all scholars."</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Descriptive Grid List -->
+                <div class="prose text-amber-950 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs bg-stone-900/10 p-4 border border-amber-900/20 rounded">
+                    <div id="trial-dawn" class="p-2 border border-transparent rounded transition-all">
+                        <strong>🔔 Dawn Lectures:</strong> Forced to decrypt complex celestial geometric equations before the morning dew leaves the grass.
+                    </div>
+                    <div id="trial-wifi" class="p-2 border border-transparent rounded transition-all">
+                        <strong>🐌 Slow Scribes:</strong> Communication runes take lifetimes to upload standard spell configurations (Slow WiFi).
+                    </div>
+                    <div id="trial-feast" class="p-2 border border-transparent rounded transition-all">
+                        <strong>🍲 Banquet Bottleneck:</strong> Generations pass while waiting on endless iron queues for mid-day sustenance.
+                    </div>
+                </div>
+
+                <!-- Navigation Controls -->
+                <div class="mt-6 pt-4 border-t border-amber-900/20 flex justify-between items-center text-sm font-semibold">
+                    <button onclick="navigateTo('team')" class="text-amber-800 hover:text-amber-950 uppercase">← Return to Keep</button>
+                    <button onclick="navigateTo('anthem')" class="text-amber-800 hover:text-amber-950 uppercase">Proceed to Anthem →</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= PAGE 3: AUDIO ANTHEM WITH IMAGE + SYNCED LYRICS ================= -->
+        <section id="page-anthem" class="page">
+            <div class="max-w-4xl mx-auto parchment-card p-6 md:p-8 rounded-sm">
+                <h2 class="text-3xl font-bold text-amber-950 text-center mb-1" style="font-family: 'Cinzel Decorative', serif;">The Bardic Hymn</h2>
+                <p class="text-xs text-amber-800 italic text-center mb-6">Presented by Team Auralith</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center mb-6">
+                    <!-- Left Side: Theme Graphic Art Representation -->
+                    <div class="relative h-72 md:h-96 w-full rounded border-4 border-[#5c4028] overflow-hidden shadow-xl bg-stone-950">
+                        <div class="absolute inset-0 bg-cover bg-center opacity-80 mix-blend-screen"
+                            style="background-image: url('assets/anthem-sound-chamber.png');"></div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/20 to-transparent"></div>
+                        <div class="absolute bottom-4 inset-x-4 text-center">
+                            <span class="text-xs font-bold text-[#d4af37] tracking-widest uppercase block mb-1">Auralith Sound Chamber</span>
+                            <p class="text-[11px] text-amber-100/70 italic font-serif">Harmonizing history with future algorithmic sorcery</p>
+                        </div>
+                    </div>
+
+                    <!-- Right Side: Audio Modules and Auto Scroll Text Lyric Arena -->
+                    <div class="flex flex-col h-full justify-between">
+                        <div class="anthem-audio-panel p-4 rounded border-2 border-[#5c4028] mb-4">
+                            <button id="playBtn" class="anthem-play-btn w-full bg-amber-800 border border-[#d4af37] px-6 py-3 rounded text-amber-100 text-sm font-bold uppercase transition-all shadow-md mb-4">
+                                ▶️ Play Anthem
+                                <span class="rune-flare" aria-hidden="true"></span>
+                            </button>
+                            <audio id="anthemAudio" controls class="w-full mt-2 anthem-audio-player">
+                                <source src="assets/anthem.mp3" type="audio/mpeg">
+                                Your browser does not support the audio element.
+                            </audio>
+                            <div class="w-full bg-stone-900 h-2 mt-4 rounded-full overflow-hidden border border-amber-900/40">
+                                <div id="audioProgress" class="bg-[#d4af37] h-full w-0"></div>
+                            </div>
+                            <div class="flex justify-between text-[10px] text-amber-400 mt-2">
+                                <span>🎵 Ancient Anthem</span>
+                                <span id="audioTimer">0:00 / 0:00</span>
+                            </div>
+                        </div>
+
+                        <!-- Scroll Lyrics Box Container -->
+                        <div id="lyricsContainer" class="bg-stone-900/95 border-2 border-[#5c4028] p-4 rounded h-56 md:h-64 overflow-y-auto text-stone-400 text-sm space-y-4 font-serif text-center scroll-smooth">
+                            <div id="line1">I am a scholar chasing lore,</div>
+                            <div id="line2">Through candlelight nights and endless chore,</div>
+                            <div id="line3">Standing for growth, creativity, and change,</div>
+                            <div id="line4">Surviving the trials within this range.</div>
+                            
+                            <div id="line5" class="border-t border-stone-800 pt-2 text-xs text-amber-600 uppercase tracking-widest">The Campus Trials</div>
+                            <div id="line6">The scribe is slow when I need him most,</div>
+                            <div id="line7">The banquet line feels longer than a coast,</div>
+                            <div id="line8">Dawn lectures after scrolls all night,</div>
+                            <div id="line9">And apprenticeship trials give me fright.</div>
+                            
+                            <div id="line10" class="border-t border-stone-800 pt-2 font-bold text-amber-600 uppercase text-xs tracking-wider">Chorus</div>
+                            <div id="line11" class="font-semibold text-base">This is who I am,</div>
+                            <div id="line12" class="font-semibold text-base">This is what I stand for,</div>
+                            <div id="line13" class="font-semibold text-base">Learning, building, dreaming more,</div>
+                            <div id="line14" class="font-semibold text-base">Fix the scribe, shorten the feast,</div>
+                            <div id="line15" class="font-semibold text-base text-[#d4af37]">Campus life, hear our call at least!</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- UPGRADE MATRIX BLOCK: Split Screen Dynamic Text Panels -->
+                <div class="w-full grid grid-cols-2 gap-4 border-2 border-[#5c4028] bg-[#140e0a] rounded p-4 text-center shadow-inner relative overflow-hidden">
+                    <!-- Left Side Column Panel (The Present Matrix) -->
+                    <div class="border-r border-[#5c4028]/40 pr-2 py-2">
+                        <span class="block text-[10px] text-amber-500/40 font-mono tracking-widest uppercase mb-1">The Present</span>
+                        <p class="split-pane-left text-amber-100 text-sm md:text-base font-bold tracking-wide">
+                            "Classrooms, laptops, deadlines."
+                        </p>
+                    </div>
+                    <!-- Right Side Column Panel (The Past Matrix) -->
+                    <div class="pl-2 py-2">
+                        <span class="block text-[10px] text-amber-500/40 font-mono tracking-widest uppercase mb-1">The Past</span>
+                        <p class="split-pane-right text-amber-600 text-sm md:text-base font-semibold">
+                            "Dust, stone, eternity."
+                        </p>
+                    </div>
+                </div>
+
+                <div class="mt-6 pt-4 border-t border-amber-900/20 text-left">
+                    <button onclick="navigateTo('team')" class="text-amber-800 hover:text-amber-950 font-bold uppercase text-xs">← Start Over</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="relative z-10 py-4 text-center text-xs text-amber-200/40 border-t border-amber-900/30 bg-[#0b0805]">
+        Built using modern scripts & ancient runes. All rights preserved by Team Auralith, 2026.
+    </footer>
+
+    <!-- Core Interactive Script Implementations -->
+    <script>
+        function navigateTo(pageId) {
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            const activePage = document.getElementById(`page-${pageId}`);
+            if(activePage) {
+                activePage.classList.add('active');
+                if(pageId === 'anthem') {
+                    initiateBardicAnthemEngine();
+                }
+            }
+        }
+
+        document.getElementById('pathInput').addEventListener('input', function(e) {
+            const val = e.target.value.toLowerCase().trim();
+            if(val === 'poster') { e.target.value = ''; navigateTo('poster'); }
+            else if (val === 'anthem') { e.target.value = ''; navigateTo('anthem'); }
+        });
+
+        function revealTrial(elementId) {
+            document.querySelectorAll('[id^="trial-"]').forEach(el => el.classList.remove('bg-amber-600/20', 'border-amber-700/60'));
+            const targetBlock = document.getElementById(elementId);
+            if(targetBlock) {
+                targetBlock.classList.add('bg-amber-600/20', 'border-amber-700/60');
+            }
+
+            const banner = document.getElementById('posterInteractiveText');
+            if(elementId === 'trial-dawn') {
+                banner.innerText = "🚨 Prophecy Alert: 'The dawn bell rings far too early! Our sleep patterns crumble under star study!'";
+            } else if(elementId === 'trial-wifi') {
+                banner.innerText = "🚨 Prophecy Alert: 'The communication ley-lines are failing. Scribes take hours to deliver scroll text!'";
+            } else if(elementId === 'trial-feast') {
+                banner.innerText = "🚨 Prophecy Alert: 'The food lines loop around the outer keep! Give us bread or give us liberation!'";
+            }
+        }
+
+        // --- POLYPHONIC AUDIO + DYNAMIC LYRIC CAROUSEL CONTROLLER ---
+     
+
+        const lyricTimestamps = [
+            { time: 0.5, id: 'line1' },
+            { time: 2.0, id: 'line2' },
+            { time: 4.0, id: 'line3' },
+            { time: 6.0, id: 'line4' },
+            { time: 7.5, id: 'line5' },
+            { time: 8.5, id: 'line6' },
+            { time: 10.5, id: 'line7' },
+            { time: 12.0, id: 'line8' },
+            { time: 13.5, id: 'line9' },
+            { time: 15.0, id: 'line10' },
+            { time: 16.0, id: 'line11' },
+            { time: 17.5, id: 'line12' },
+            { time: 19.0, id: 'line13' },
+            { time: 20.5, id: 'line14' },
+            { time: 21.5, id: 'line15' }
+        ];
+
+        function initiateBardicAnthemEngine() {
+            const playBtn = document.getElementById('playBtn');
+            if (!playBtn || !audio) return;
+
+            audio.src = 'assets/anthem.mp3';
+            audio.load();
+
+            playBtn.innerText = audio.paused ? '▶️ Play Anthem' : '⏸️ Pause Anthem';
+
+            playBtn.onclick = function() {
+                if (audio.paused) {
+                    audio.play().catch(() => {});
+                    playBtn.innerText = '⏸️ Pause Anthem';
+                    playBtn.classList.add('playing');
+                } else {
+                    audio.pause();
+                    playBtn.innerText = '▶️ Play Anthem';
+                    playBtn.classList.remove('playing');
+                }
+            };
+
+            audio.onended = function() {
+                playBtn.innerText = '▶️ Play Anthem';
+                playBtn.classList.remove('playing');
+            };
+        }
+
+        function resetAnthemSystem() {
+            elapsedSeconds = 0;
+            if (audio) {
+                audio.pause();
+                audio.currentTime = 0;
+            }
+            const playBtn = document.getElementById('playBtn');
+            if (playBtn) playBtn.innerText = '▶️ Play Anthem';
+            document.getElementById('audioProgress').style.width = '0%';
+            document.querySelectorAll('#lyricsContainer div').forEach(el => el.classList.remove('active-lyric'));
+            document.getElementById('lyricsContainer').scrollTop = 0;
+        }
+
+        function playPolyphonicNote(freq, duration) {
+            if(!audioCtx) return;
+            try {
+                let osc = audioCtx.createOscillator();
+                let gain = audioCtx.createGain();
+                osc.type = 'triangle'; 
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch(e) {}
+        }
+
+        // --- BACKGROUND AMBIENT RENDERING ---
+        const canvas = document.getElementById('ambientCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class TorchParticle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = canvas.height + Math.random() * 100;
+                this.size = Math.random() * 2.5 + 1;
+                this.speedY = Math.random() * 0.6 + 0.2;
+                this.alpha = Math.random() * 0.4 + 0.1;
+                this.hue = Math.random() * 20 + 15;
+            }
+            update() {
+                this.y -= this.speedY;
+                if(this.y < -10) { this.y = canvas.height + 10; this.x = Math.random() * canvas.width; }
+            }
+            draw() {
+                ctx.fillStyle = `hsla(${this.hue}, 100%, 50%, ${this.alpha})`;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        for(let i=0; i < 50; i++) { particles.push(new TorchParticle()); }
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+        const audio = document.getElementById("anthemAudio");
+        const progress = document.getElementById("audioProgress");
+        const timer = document.getElementById("audioTimer");
+
+        function formatTime(seconds) {
+            const min = Math.floor(seconds / 60);
+            const sec = Math.floor(seconds % 60).toString().padStart(2, "0");
+            return `${min}:${sec}`;
+        }
+
+        function updateAudioUI() {
+            if (!audio || !audio.duration || isNaN(audio.duration)) return;
+
+            const percentage = (audio.currentTime / audio.duration) * 100;
+            progress.style.width = percentage + "%";
+
+            timer.innerHTML = `${formatTime(audio.currentTime)} / ${formatTime(audio.duration)}`;
+
+            lyricTimestamps.forEach(item => {
+                if (audio.currentTime >= item.time) {
+                    document.querySelectorAll("#lyricsContainer div").forEach(el => el.classList.remove("active-lyric"));
+                    const active = document.getElementById(item.id);
+                    if (active) {
+                        active.classList.add("active-lyric");
+                        document.getElementById("lyricsContainer").scrollTo({
+                            top: active.offsetTop - 70,
+                            behavior: "smooth"
+                        });
+                    }
+                }
+            });
+        }
+
+        if (audio) {
+            audio.preload = "auto";
+            audio.addEventListener("loadedmetadata", updateAudioUI);
+            audio.addEventListener("timeupdate", updateAudioUI);
+        }
+
+        const studentGuide = document.getElementById('studentGuide');
+        const studentBeam = document.getElementById('studentBeam');
+
+        function animateStudentBeam() {
+            studentBeam.style.opacity = '1';
+            studentBeam.style.animation = 'beamPulse 0.9s ease-out forwards';
+            setTimeout(() => {
+                studentBeam.style.opacity = '0';
+                studentBeam.style.animation = '';
+            }, 900);
+        }
+
+        function getNextPageForGuide() {
+            const activePage = document.querySelector('.page.active');
+            if (!activePage) return 'poster';
+            if (activePage.id === 'page-team') return 'poster';
+            if (activePage.id === 'page-poster') return 'anthem';
+            return 'team';
+        }
+
+        function updateGuideTooltip() {
+            const nextPage = getNextPageForGuide();
+            if (nextPage === 'poster') {
+                studentGuide.title = 'Go to Poster';
+            } else if (nextPage === 'anthem') {
+                studentGuide.title = 'Go to Anthem';
+            } else {
+                studentGuide.title = 'Return to Team';
+            }
+        }
+
+        studentGuide.addEventListener('click', () => {
+            studentGuide.classList.add('active');
+            animateStudentBeam();
+            setTimeout(() => {
+                navigateTo(getNextPageForGuide());
+                updateGuideTooltip();
+                studentGuide.classList.remove('active');
+            }, 700);
+        });
+
+        document.querySelectorAll('.page').forEach(page => {
+            page.addEventListener('transitionend', updateGuideTooltip);
+        });
+        updateGuideTooltip();
+    </script>
+</body>
+</html>
